@@ -166,7 +166,7 @@ Ref: elevators.id < repair_specifications.elevator_id
 Ref: dict_document_statuses.id < repair_specifications.document_status_id
 
 // Спецификация -> Строки спецификации (1 : M)
-Ref: repair_specifications.id < repair_specification_items.spec_id
+Ref: repair_specifications.id < repair_specification_items.spec_id [delete: cascade]
 
 // Прайс-лист -> Строки спецификации (1 : M)
 Ref: price_items.id < repair_specification_items.price_item_id
