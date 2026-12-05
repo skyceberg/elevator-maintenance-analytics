@@ -90,7 +90,7 @@ CREATE TABLE elevators (
 CREATE TABLE dispatch_events (
     id SERIAL PRIMARY KEY,
     event_date DATE NOT NULL,
-    elevator_id INT NOT NULL REFERENCES elevators(id) ON DELETE CASCADE,
+    elevator_id INT NOT NULL REFERENCES elevators(id),
     issue_type_id INT NOT NULL REFERENCES dict_issue_types(id),
     error_code_id INT REFERENCES dict_error_codes(id),
     caller_details TEXT,                      -- Уточняющая информация (цитата заявителя)
@@ -128,9 +128,10 @@ CREATE TABLE repair_specification_items (
 -- ИНДЕКСЫ
 -- ====================================================================
 
-CREATE INDEX idx_elevators_address ON elevators(address_key);
 CREATE INDEX idx_dispatch_elevator_date ON dispatch_events(elevator_id, event_date);
-CREATE INDEX idx_dispatch_unresolved ON dispatch_events(resolution) WHERE resolution IS NULL;
+CREATE INDEX idx_dispatch_unresolved
+    ON dispatch_events(event_date)
+    WHERE resolution IS NULL OR BTRIM(resolution) = '';
 CREATE INDEX idx_repair_specs_elevator ON repair_specifications(elevator_id);
 CREATE INDEX idx_repair_specs_status ON repair_specifications(document_status_id);
 CREATE INDEX idx_repair_items_spec ON repair_specification_items(spec_id);
