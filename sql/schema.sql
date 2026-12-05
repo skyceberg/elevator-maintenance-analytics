@@ -43,7 +43,7 @@ CREATE TABLE price_items (
     id SERIAL PRIMARY KEY,
     item_name VARCHAR(255) NOT NULL UNIQUE, -- ПРАЙС (номенклатура)
     purchase_price NUMERIC(12, 2) NOT NULL, -- Закуп у поставщиков / трудозатраты
-    selling_price NUMERIC(12, 2) NOT NULL,  -- Продажа (по формуле маржи)
+    selling_price NUMERIC(12, 2) NOT NULL,  -- Цена продажи
     brand VARCHAR(100),                     -- Марка запчасти (OTIS, Fermator и т.д.)
     notes TEXT                              -- Примечания (доп 50, собака и др.)
 );
@@ -94,8 +94,7 @@ CREATE TABLE dispatch_events (
     issue_type_id INT NOT NULL REFERENCES dict_issue_types(id),
     error_code_id INT REFERENCES dict_error_codes(id),
     caller_details TEXT,                      -- Уточняющая информация (цитата заявителя)
-    resolution TEXT                           -- Итог устранения (NULL / пусто = заявка «висит»)
-);
+    resolution TEXT                           -- Результат обработки заявки
 
 -- Таблица №3 (шапка): Комплекты документов по ремонтам
 CREATE TABLE repair_specifications (
@@ -103,7 +102,7 @@ CREATE TABLE repair_specifications (
     spec_number INT NOT NULL UNIQUE,          -- Порядковый номер спецификации (Спека)
     elevator_id INT NOT NULL REFERENCES elevators(id),
     inspection_act_date DATE,                 -- Дата акта осмотра
-    calculation_date DATE,                    -- Дата калькуляции (=РАБДЕНЬ(акт; 1))
+    calculation_date DATE,                    -- Дата калькуляции
     spec_date DATE,                           -- Дата спеки (после согласования Советом дома)
     document_status_id INT NOT NULL REFERENCES dict_document_statuses(id),
     is_prepayment BOOLEAN DEFAULT FALSE,      -- Признак: предоплата или постоплата
