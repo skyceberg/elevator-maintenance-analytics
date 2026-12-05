@@ -1,6 +1,6 @@
 // ==========================================
 // СИСТЕМА УПРАВЛЕНИЯ ЛИФТОВЫМ ХОЗЯЙСТВОМ
-// Архитектура базы данных (PostgreSQL / SQLite)
+// Архитектура базы данных (PostgreSQL)
 // ==========================================
 
 Project elevator_management_system {
@@ -51,7 +51,7 @@ Table price_items {
   
   Note: '''
     Таблица №4: Исходный каталог запчастей и услуг.
-    Маржинальная накрутка:
+    Ступенчатая наценка:
       < 100 руб: +200% (* 3.0)
       100 - 1 000 руб: +75% (* 1.75)
       1 000 - 10 000 руб: +50% (* 1.50)
@@ -105,12 +105,15 @@ Table dispatch_events {
   issue_type_id integer [not null, note: 'FK на категорию неисправности']
   error_code_id integer [null, note: 'FK на зафиксированный код ошибки станции']
   caller_details text [note: 'Уточняющая информация (цитата заявителя: жильца, диспетчера, мастера УК)']
-  resolution text [null, note: 'Итог устранения механиком (пустое значение = заявка в работе, подсвечивается)']
+  resolution text [null, note: 'Результат обработки заявки; NULL — результат не указан']
 
   Note: '''
     Таблица №2: Журнал диспетчерских событий и аварийных заявок.
     Включает контроль рецидивов при повторении (elevator_id + issue_type_id).
   '''
+  indexes {
+    (elevator_id, event_date) [name: 'idx_dispatch_elevator_date']
+  }
 }
 
 Table repair_specifications {
@@ -118,7 +121,7 @@ Table repair_specifications {
   spec_number integer [unique, not null, note: 'Порядковый уникальный номер спецификации (Спека)']
   elevator_id integer [not null, note: 'FK на обслуживаемый лифт']
   inspection_act_date date [note: 'Дата оформления акта осмотра']
-  calculation_date date [note: 'Дата калькуляции (=РАБДЕНЬ(Дата акта, 1))']
+  calculation_date date [note: 'Дата калькуляции']
   spec_date date [null, note: 'Дата спецификации (после подписания Советом дома)']
   document_status_id integer [not null, note: 'FK на текущий статус комплекта документов']
   is_prepayment boolean [default: false, note: 'Условие оплаты: предоплата или постоплата']
@@ -126,6 +129,10 @@ Table repair_specifications {
   total_purchase_cost decimal(12,2) [note: 'Итоговая себестоимость материалов и работ']
 
   Note: 'Таблица №3 (шапка): Комплекты документов на ремонты'
+  indexes {
+    elevator_id [name: 'idx_repair_specs_elevator']
+    document_status_id [name: 'idx_repair_specs_status']
+  }
 }
 
 Table repair_specification_items {
@@ -146,7 +153,7 @@ Table repair_specification_items {
 // ------------------------------------------
 
 // Лифты -> Инциденты (1 : M)
-Ref: elevators.id < dispatch_events.elevator_id [delete: cascade]
+Ref: elevators.id < dispatch_events.elevator_id
 
 // Справочники -> Инциденты (1 : M)
 Ref: dict_issue_types.id < dispatch_events.issue_type_id
@@ -158,8 +165,8 @@ Ref: elevators.id < repair_specifications.elevator_id
 // Статусы документов -> Спецификации ремонтов (1 : M)
 Ref: dict_document_statuses.id < repair_specifications.document_status_id
 
-// Спецификация -> Строки спецификации (1 : M, каскадное удаление)
-Ref: repair_specifications.id < repair_specification_items.spec_id [delete: cascade]
+// Спецификация -> Строки спецификации (1 : M)
+Ref: repair_specifications.id < repair_specification_items.spec_id
 
 // Прайс-лист -> Строки спецификации (1 : M)
 Ref: price_items.id < repair_specification_items.price_item_id
