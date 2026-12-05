@@ -133,6 +133,9 @@ Table repair_specifications {
     elevator_id [name: 'idx_repair_specs_elevator']
     document_status_id [name: 'idx_repair_specs_status']
   }
+  indexes {
+    spec_id [name: 'idx_repair_items_spec']
+  }
 }
 
 Table repair_specification_items {
